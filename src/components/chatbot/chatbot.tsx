@@ -1,167 +1,285 @@
 'use client';
 
 import { useState, useRef, useEffect } from "react";
+import {
+    Bot,
+    Plus,
+    Send,
+    ArrowRight,
+    Gamepad2,
+    HelpCircle,
+    Signal,
+    Sparkles,
+    Zap,
+    Square,
+    Terminal,
+    ChevronRight,
+    MessageSquare,
+} from "lucide-react";
+import { type Message } from "@/types";
+
+interface BotMessageProps {
+    message: Message;
+}
+
+const createWelcomeMessage = (): Message => ({
+    id: "welcome-message",
+    sender: "bot",
+    time: "00:00",
+    text: "Hey, Player 1! I'm Bit, your co-op companion. What are we playing today?",
+});
+
+function Messages({ message }: BotMessageProps) {
+    const isBot = message.sender === "bot";
+
+    return (
+        <div
+            className={`flex gap-3 ${
+isBot ? "justify-start" : "justify-end"
+}`}
+        >
+            {isBot && (
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border border-[#654b91] bg-[#302044] text-[#c39aff]">
+                    <Bot size={21} />
+                </div>
+            )}
+
+            <div className={`max-w-[80%] ${!isBot ? "order-first" : ""}`}>
+                <div
+                    className={`font-mono mb-1 flex items-center gap-3 text-[11px] ${
+isBot
+? "text-[#b99aff]"
+: "justify-end text-[#d8ff65]"
+}`}
+                >
+                    <span>{isBot ? "BIT" : "PLAYER 1"}</span>
+                    <span className="text-[#a49ab7]">{message.time}</span>
+                </div>
+
+                <div
+                    className={`border px-4 py-3 text-[15px] leading-relaxed ${
+isBot
+? "border-[#493568] bg-[#251d38]"
+: "border-[#654b91] bg-[#332645]"
+}`}
+                >
+                    {message.text}
+                </div>
+            </div>
+
+            {!isBot && (
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#899d43] bg-[#303421] font-bold text-[#d8ff65]">
+                    P1
+                </div>
+            )}
+        </div>
+    );
+}
 
 export function Chatbot() {
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      text: "Hey! Welcome to my little corner of the internet 💖",
-      sender: "bot",
-    },
-    {
-      id: 2,
-      text: "Hiii! What's up?",
-      sender: "user",
-    },
-    {
-      id: 3,
-      text: "Not much! Wanna chat? ✨",
-      sender: "bot",
-    },
-  ]);
+    const [messages, setMessages] = useState<Message[]>([createWelcomeMessage()]);
+    const [input, setInput] = useState("");
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [online, setOnline] = useState(true);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const [input, setInput] = useState("");
-  const messagesEndRef = useRef(null);
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }, [messages]);
+    const sendMessage = async (text = input) => {
+        const value = text.trim();
+        if (!value || isGenerating) return;
 
-  const sendMessage = (e) => {
-    e.preventDefault();
+        const now = new Date().toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+        });
 
-    if (!input.trim()) return;
+        const userMessage: Message = {
+            id: crypto.randomUUID(),
+            sender: "user",
+            time: now,
+            text: value,
+        };
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        text: input.trim(),
-        sender: "user",
-      },
-    ]);
+        const botMessageId = crypto.randomUUID();
 
-    setInput("");
+        const botMessage: Message = {
+            id: botMessageId,
+            sender: "bot",
+            time: now,
+            text: "",
+        };
 
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          text: "That's interesting! Tell me more 💜",
-          sender: "bot",
-        },
-      ]);
-    }, 800);
-  };
+        const updatedMessages: Message[] = [
+            ...messages,
+            userMessage,
+        ];
 
-  return (
-    <main
-      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-8 bg-[#09a9ad]"
-      style={{
-        backgroundImage: `
-          linear-gradient(rgba(255,255,255,0.28) 2px, transparent 2px),
-          linear-gradient(90deg, rgba(255,255,255,0.28) 2px, transparent 2px)
-        `,
-        backgroundSize: "62px 62px",
-        fontFamily: "'VT323', monospace",
-      }}
-    >
-      <section className="w-full max-w-[620px] h-[min(650px,85vh)] min-h-[400px] flex flex-col overflow-hidden border-[4px] border-[#25202d] bg-[#dcbaff] shadow-[5px_6px_0_#572a76,8px_10px_0_rgba(0,0,0,0.2)]">
+        setMessages([
+            ...updatedMessages,
+            botMessage,
+        ]);
 
-        {/* Title bar */}
-        <header className="h-[43px] shrink-0 flex items-center justify-between px-3 bg-gradient-to-r from-[#7430ed] to-[#aa62f4] border-b-[3px] border-[#27202e]">
-          <span className="text-white text-2xl tracking-wider">
-            Chat
-          </span>
+        setInput("");
+        setIsGenerating(true);
 
-          <div className="flex gap-2">
-            {["_", "□", "×"].map((control) => (
-              <button
-                key={control}
-                className="w-6 h-6 border-2 border-[#27202e] bg-[#e6d7ff] text-black font-bold text-sm shadow-[2px_2px_0_#39234d]"
-              >
-                {control}
-              </button>
-            ))}
-          </div>
-        </header>
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    messages: updatedMessages.map((message) => ({
+                        role: message.sender === "bot" ? "assistant" : "user",
+                        content: message.text,
+                    })),
+                })
+            });
 
-        {/* Chat area */}
-        <div className="flex flex-1 min-h-0 flex-col p-3">
+            if (!response.ok || !response.body) {
+                throw new Error("Failed to generate response.");
+            }
 
-          {/* Messages */}
-          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-5 px-1 py-3">
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
 
-            {messages.map((message) => {
-              const isBot = message.sender === "bot";
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
 
-              return (
-                <div
-                  key={message.id}
-                  className={`flex items-end gap-2 max-w-[90%] ${
-                    isBot ? "self-start" : "self-end flex-row-reverse"
-                  }`}
-                >
-                  {/* Avatar */}
-                  <div
-                    className={`w-11 h-11 shrink-0 grid place-items-center text-2xl border-[3px] border-[#28202d] shadow-[2px_3px_0_#684080] ${
-                      isBot ? "bg-[#ed48d0]" : "bg-[#ffad00]"
-                    }`}
-                  >
-                    {isBot ? "👩🏻" : "🧑🏻"}
-                  </div>
+                const chunk = decoder.decode(value, { stream: true });
 
-                  {/* Bubble */}
-                  <div
-                    className={`relative max-w-[340px] break-words px-4 py-3 text-xl leading-snug border-[3px] border-[#29212d] shadow-[2px_3px_0_rgba(50,25,70,0.3)] ${
-                      isBot
-                        ? "bg-[#ae7cdb] rounded-bl-sm"
-                        : "bg-[#ffad00] rounded-br-sm"
-                    }`}
-                  >
-                    {message.text}
+                setMessages((prev) =>
+                    prev.map((message) =>
+                        message.id === botMessageId // This comparison apperaas to be unintentional because of type number and string
+                            ? { ...message, text: message.text + chunk }
+                            : message
+                    )
+                );
+            }
 
-                    {isBot && (
-                      <span className="absolute -bottom-3 right-2 text-[#f500c9] text-xl">
-                        ♥
-                      </span>
-                    )}
-                  </div>
+            const remaining = decoder.decode();
+            if (remaining) {
+                setMessages((prev) =>
+                    prev.map((message) =>
+                        message.id === botMessageId
+                            ? { ...message, text: message.text + remaining }
+                            : message
+                    )
+                );
+            }
+        } catch (error: any) {
+            console.error(error);
+
+            setMessages((prev) =>
+                prev.map((message) =>
+                    message.id === botMessageId
+                        ? {
+                            ...message,
+                            text: "Something went wrong. Please try again.",
+                        }
+                        : message
+                )
+            );
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+    const newChat = () => {
+        setMessages([createWelcomeMessage()]);
+    };
+
+    return (
+        <section className="flex min-h-[700px] flex-col border border-arcade-border bg-arcade-surface">
+
+            {/* Chat header */}
+            <div className="flex items-center justify-between border-b border-arcade-border bg-arcade-header px-5 py-4">
+
+                <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center border border-arcade-border-input bg-arcade-elevated text-arcade-purple">
+                        <Bot size={23} />
+                    </div>
+
+                    <div>
+                        <h2 className="font-sans text-[12px]">
+                            CHAT CHANNEL
+                        </h2>
+                        <p className="font-mono mt-2 text-[11px] text-arcade-muted">
+                            Bit&nbsp; / &nbsp;Player 1
+                        </p>
+                    </div>
                 </div>
-              );
-            })}
 
-            <div ref={messagesEndRef} />
-          </div>
+                <button
+                    onClick={newChat}
+                    className="font-mono flex items-center gap-2 border border-arcade-border-soft px-3 py-2 text-[11px] text-arcade-purple transition hover:border-arcade-lime hover:text-arcade-lime"
+                >
+                    <Plus size={16} />
+                    NEW CHAT
+                </button>
+            </div>
 
-          {/* Input */}
-          <form
-            onSubmit={sendMessage}
-            className="h-11 shrink-0 flex items-center gap-2 px-2 bg-white border-[3px] border-[#33233c] "
-          >
-            <span className="text-2xl text-gray-600">☻</span>
+            {/* Chat messages */}
+            <div className="flex flex-1 flex-col overflow-y-auto px-5 py-7 sm:px-7">
 
-            <input
-              type="text"
-              placeholder="Type something..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent outline-none border-none text-xl text-[#29202e] placeholder:text-gray-500"
-            />
+                {/* Session divider */}
+                <div className="font-mono mb-7 flex items-center gap-3 text-[11px] text-arcade-muted">
+                    <div className="h-px flex-1 bg-arcade-border" />
+                    SESSION START
+                    <div className="h-px flex-1 bg-arcade-border" />
+                </div>
 
-            <button
-              type="submit"
-              className="w-8 h-7 grid place-items-center border-2 border-[#28202e] bg-[#9252d4] text-black shadow-[2px_2px_0_#4c315e] hover:bg-[#ffad00] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-colors"
-            >
-              ▶
-            </button>
-          </form>
-        </div>
-      </section>
-    </main>
-  );
+                <div className="space-y-6">
+                    {messages.map((message) => (
+                        <Messages
+                            key={message.id}
+                            message={message}
+                        />
+                    ))}
+                    <div ref={messagesEndRef} />
+                </div>
+            </div>
+
+            {/* Input area */}
+            <div className="border-t border-arcade-border bg-arcade-header p-5 sm:p-6">
+
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        sendMessage();
+                    }}
+                    className="flex items-center gap-3 border border-arcade-border-input bg-arcade-bg p-2"
+                >
+                    <span className="font-mono pl-2 text-arcade-lime">
+                        ›
+                    </span>
+
+                    <input
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder="Type a message..."
+                        className="font-mono min-w-0 flex-1 bg-transparent px-1 py-3 text-sm text-arcade-fg outline-none placeholder:text-arcade-placeholder"
+                    />
+
+                    <button
+                        type="submit"
+                        disabled={isGenerating || !input.trim()}
+                        className="font-mono flex items-center gap-2 bg-[#d8ff65] px-4 py-3 text-[11px] font-bold text-arcade-ink transition hover:bg-arcade-lime-hover"
+                    >
+                        <Send size={15} fill="currentColor" />
+                        {isGenerating ? "GENERATING..." : "SEND"}
+                    </button>
+                </form>
+
+                <div className="font-mono mt-4 flex flex-wrap items-center justify-between gap-3 text-[10px] text-arcade-muted">
+                    <span>ENTER to send&nbsp; · &nbsp;SHIFT + ENTER for a new line</span>
+                </div>
+            </div>
+        </section>
+    );
 }

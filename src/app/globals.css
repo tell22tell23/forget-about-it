@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-heading: var(--font-mono);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -39,6 +39,33 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-arcade-bg: var(--arcade-bg);
+  --color-arcade-surface: var(--arcade-surface);
+  --color-arcade-header: var(--arcade-header);
+  --color-arcade-status-bg: var(--arcade-status-bg);
+  --color-arcade-elevated: var(--arcade-elevated);
+  --color-arcade-bubble-bot: var(--arcade-bubble-bot);
+  --color-arcade-bubble-user: var(--arcade-bubble-user);
+  --color-arcade-sprite-bg: var(--arcade-sprite-bg);
+  --color-arcade-border: var(--arcade-border);
+  --color-arcade-border-strong: var(--arcade-border-strong);
+  --color-arcade-border-input: var(--arcade-border-input);
+  --color-arcade-border-soft: var(--arcade-border-soft);
+  --color-arcade-status-border: var(--arcade-status-border);
+  --color-arcade-grid: var(--arcade-grid);
+  --color-arcade-grid-sprite: var(--arcade-grid-sprite);
+  --color-arcade-corner: var(--arcade-corner);
+  --color-arcade-muted: var(--arcade-muted);
+  --color-arcade-placeholder: var(--arcade-placeholder);
+  --color-arcade-purple: var(--arcade-purple);
+  --color-arcade-purple-soft: var(--arcade-purple-soft);
+  --color-arcade-purple-light: var(--arcade-purple-light);
+  --color-arcade-lime: var(--arcade-lime);
+  --color-arcade-lime-hover: var(--arcade-lime-hover);
+  --color-arcade-fg: var(--arcade-fg);
+  --color-arcade-ink: var(--arcade-ink);
+  --color-arcade-p1-bg: var(--arcade-p1-bg);
+  --color-arcade-p1-border: var(--arcade-p1-border);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -81,6 +108,34 @@
   --sidebar-accent-foreground: oklch(0.228 0.013 107.4);
   --sidebar-border: oklch(0.93 0.007 106.5);
   --sidebar-ring: oklch(0.737 0.021 106.9);
+
+  --arcade-bg: #100e1d;
+  --arcade-surface: #191529;
+  --arcade-header: #211b35;
+  --arcade-status-bg: #211b35;
+  --arcade-elevated: #302440;
+  --arcade-bubble-bot: #251d38;
+  --arcade-bubble-user: #332645;
+  --arcade-sprite-bg: #291b43;
+  --arcade-border: #493568;
+  --arcade-border-strong: #654b91;
+  --arcade-border-input: #7256a1;
+  --arcade-border-soft: #51406e;
+  --arcade-status-border: #4c416c;
+  --arcade-grid: #282338;
+  --arcade-grid-sprite: #66518b;
+  --arcade-corner: #a47bd9;
+  --arcade-muted: #a59bb9;
+  --arcade-placeholder: #9a91aa;
+  --arcade-purple: #c39aff;
+  --arcade-purple-soft: #b99aff;
+  --arcade-purple-light: #c3a7ff;
+  --arcade-lime: #d8ff65;
+  --arcade-lime-hover: #c4ee4f;
+  --arcade-fg: #e8e0f7;
+  --arcade-ink: #171426;
+  --arcade-p1-bg: #303421;
+  --arcade-p1-border: #899d43;
 }
 
 .dark {
@@ -127,4 +182,9 @@
   html {
     @apply font-mono;
   }
+}
+
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }

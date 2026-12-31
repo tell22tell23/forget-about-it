@@ -35,20 +35,41 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        const completion = await openai.chat.completions.create({
+        const stream = await openai.chat.completions.create({
             model,
             messages,
+            stream: true,
         });
-        const reply = completion.choices[0]?.message;
 
-        if (!reply) {
-            return NextResponse.json(
-                { error: "No response received from the model." },
-                { status: 502 }
-            );
-        }
+        const readableStream = new ReadableStream({
+            async start(controller) {
+                const encoder = new TextEncoder();
+                try {
+                    for await (const chunk of stream) {
+                        const content = chunk.choices[0]?.delta?.content;
 
-        return NextResponse.json({ reply });
+                        if (content) {
+                            controller.enqueue(
+                                encoder.encode(content)
+                            );
+                        }
+                    }
+                } catch (error) {
+                    console.error("Streaming error:", error);
+                    controller.error(error);
+                    return;
+                }
+                controller.close();
+            }
+        });
+
+
+        return new Response(readableStream, {
+            headers: {
+                "Content-Type": "text/plain; charset=utf-8",
+                "Cache-Control": "no-cache, no-transform",
+            },
+        });
     } catch (error: any) {
         console.error("OpenRouter Error:", error);
         return NextResponse.json(
