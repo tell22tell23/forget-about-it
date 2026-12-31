@@ -10,3 +10,12 @@ const messageSchema = z.object({
 export const messagesArraySchema = z.array(messageSchema);
 
 export type Message = z.infer<typeof messageSchema>;
+
+export const requestSchema = z.object({
+    messages: z.array(
+        z.object({
+            role: z.enum(["user", "assistant"]),
+            content: z.string(),
+        })
+    ).min(1),
+});

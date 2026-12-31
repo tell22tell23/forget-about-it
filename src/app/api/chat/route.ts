@@ -1,3 +1,4 @@
+import { requestSchema } from "@/types";
 import { NextResponse, NextRequest } from "next/server";
 import OpenAI from "openai";
 
@@ -22,11 +23,21 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        const { messages } = await req.json();
+        const body = await req.json();
+        const result = requestSchema.safeParse(body);
+
+        if (!result.success) {
+            return NextResponse.json(
+                { error: "Invalid request body." },
+                { status: 400 }
+            );
+        }
+
+        const { messages } = result.data;
+
         const isFreeModel =
             model === "openrouter/free" ||
                 model.endsWith(":free");
-        console.log(model)
 
         if (!isFreeModel) {
             return NextResponse.json(
