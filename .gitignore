@@ -47,3 +47,6 @@ next-env.d.ts
 
 # OpenNext build output
 .open-next/
+
+# Wrangler local runtime state
+.wrangler/
