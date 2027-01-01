@@ -70,7 +70,7 @@ export function Chatbot() {
     const [messages, setMessages] = useState<Message[]>([createWelcomeMessage()]);
     const [input, setInput] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
-    const [online, setOnline] = useState(true);
+    // const [online, setOnline] = useState(true);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -162,7 +162,7 @@ export function Chatbot() {
                     )
                 );
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error(error);
 
             setMessages((prev) =>
