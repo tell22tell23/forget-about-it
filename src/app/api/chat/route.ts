@@ -2,20 +2,13 @@ import { requestSchema } from "@/types";
 import { NextResponse, NextRequest } from "next/server";
 import OpenAI from "openai";
 
-const apiKey = process.env.OPENROUTER_API_KEY;
-const model = process.env.OPENROUTER_MODEL;
 
-const openai = new OpenAI({
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey: apiKey,
-    defaultHeaders: {
-        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL,
-        "X-OpenRouter-Title": "Forget About It",
-    },
-});
 
 export async function POST(req: NextRequest) {
     try {
+        const apiKey = process.env.OPENROUTER_API_KEY;
+        const model = process.env.OPENROUTER_MODEL;
+
         if (!apiKey || !model) {
             return NextResponse.json(
                 { error: "OpenRouter configuration is missing." },
@@ -45,6 +38,15 @@ export async function POST(req: NextRequest) {
                 { status: 400 }
             );
         }
+
+        const openai = new OpenAI({
+            baseURL: "https://openrouter.ai/api/v1",
+            apiKey: apiKey,
+            defaultHeaders: {
+                'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL,
+                "X-OpenRouter-Title": "Forget About It",
+            },
+        });
 
         const stream = await openai.chat.completions.create({
             model,
