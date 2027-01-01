@@ -81,10 +81,14 @@ export async function POST(req: NextRequest) {
                 "Cache-Control": "no-cache, no-transform",
             },
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("OpenRouter Error:", error);
+        const message = error instanceof Error
+            ? error.message
+            : "Failed to fetch response";
+
         return NextResponse.json(
-            { error: error.message || "Failed to fetch response" },
+            { error: message || "Failed to fetch response" },
             { status: 500 }
         );
     }

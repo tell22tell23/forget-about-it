@@ -5,16 +5,6 @@ import {
     Bot,
     Plus,
     Send,
-    ArrowRight,
-    Gamepad2,
-    HelpCircle,
-    Signal,
-    Sparkles,
-    Zap,
-    Square,
-    Terminal,
-    ChevronRight,
-    MessageSquare,
 } from "lucide-react";
 import { type Message } from "@/types";
 
